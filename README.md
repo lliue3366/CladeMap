@@ -1,60 +1,52 @@
 # CladeMap
 
-CladeMap maps query cells onto a developmental reference tree. It uses shared paths to define lineage regions and retains the connections between regions to study candidate intermediate states.
+CladeMap maps query cells onto a developmental reference tree. It groups paths by the nodes they share and draws boundaries around lineage regions. Cells along the connections between regions can then be examined as candidate intermediate states.
 
-![Four steps of the CladeMap RNA workflow](figures/workflow.png)
+![CladeMap workflow from cell embedding and trajectory reconstruction to path clustering, lineage regions and query projection](figures/workflow.png)
 
-The figure illustrates the workflow. The notebooks use the human brain RNA reference from our pediatric brain tumor study.
+## Tutorials
 
-## Four steps
+The four notebooks use the human brain RNA reference and pediatric brain tumor data from our study. Each opens independently using saved data.
 
-| Step | Design | Tutorial |
-| --- | --- | --- |
-| 1. Cell embedding | Select highly variable genes, adjust for dataset effects with Harmony and visualize the reference in UMAP. | [Cell embedding](tutorials/01_Cell_embedding.ipynb) |
-| 2. Trajectory reconstruction | Use VIA to connect 150 milestones. Follow the shortest path from each non-root milestone to the neuroepithelial root. | [Trajectory reconstruction](tutorials/02_Trajectory_reconstruction.ipynb) |
-| 3. Lineage regions | Compare shared path nodes with Jaccard similarity. Identify branch junctions, curate groups and draw boundaries around each lineage. | [Lineage regions](tutorials/03_Lineage_region_partitioning.ipynb) |
-| 4. Query projection | Transfer cell labels with Scanpy ingest, locate cells relative to boundaries and estimate developmental stage from nearby reference cells. | [Query projection](tutorials/04_Query_projection.ipynb) |
+| Tutorial | What you can run |
+| --- | --- |
+| [1. Cell embedding](tutorials/01_Cell_embedding.ipynb) | Plot the saved UMAP of 481,836 reference cells by cell type. |
+| [2. Trajectory reconstruction](tutorials/02_Trajectory_reconstruction.ipynb) | Inspect 149 saved shortest paths from non-root milestones to the neuroepithelial root. |
+| [3. Lineage regions](tutorials/03_Lineage_region_partitioning.ipynb) | Cluster paths by their Jaccard similarity profiles. Use the recorded groups and manual edits to draw eight lineage regions. |
+| [4. Query projection](tutorials/04_Query_projection.ipynb) | Score 100,517 previously mapped cells by developmental stage and identify candidate intermediate states in the ganglioglioma (GGM) cohort. |
 
-A cell type describes the transferred annotation. A region describes a location on the tree. For cells outside all regions, the GGM analysis considers distance to a connecting segment and whether that transition occurs in the reference tree. A projection suggests a developmental resemblance and cannot establish a cell of origin.
+## Run the examples
 
-## Getting started
-
-**Example data compatibility.** The supplied H5AD files were read successfully with AnnData 0.12.2. The current `requirements.txt` specifies AnnData <0.12. With versions 0.10.9 and 0.11.4, tutorials 1 and 4 required copies of the files with the empty `raw` field removed.
-
-From the repository root, create the suggested environment and open the notebooks in order.
+From the repository root, create a separate environment for the notebooks.
 
 ```bash
-conda env create -f environment.yml
-conda activate clademap
+conda create -n clademap-demo python=3.12 pip
+conda activate clademap-demo
+python -m pip install jupyterlab scanpy==1.11.4 anndata==0.12.2 shapely==2.0.7
 jupyter lab tutorials
 ```
 
-The notebooks use saved results so each step can be inspected independently. The two H5AD files contain the original unrotated UMAP coordinates and selected annotations for 481,836 reference cells and 100,517 query cells. Row numbers replace original indices. They contain no expression matrices. Building a new reference or running ingest requires full expression objects. See [data notes](example_data/README.md).
+The [example H5AD files](example_data/README.md) contain UMAP coordinates and annotations only. The examples use AnnData 0.12.2 because versions 0.10.9 and 0.11.4 cannot read the empty `raw` field in these files.
 
-## How the steps connect
+## From expression data to lineage regions
 
-| Module | Operation | Output |
-| --- | --- | --- |
-| [Embedding](clademap/embedding.py) | Normalize counts, select reference HVGs and build the Harmony neighbor graph | PCA and UMAP coordinates |
-| [Trajectory](clademap/trajectory.py) | Bundle VIA milestones, merge nearby nodes, refine the graph and run Dijkstra | Ordered paths to the root |
-| [Lineage](clademap/lineage.py) | Cluster Jaccard profiles, trace representatives to shared edges, curate nodes and construct alpha shapes | Eight RNA reference regions and their dominant annotations |
-| [Projection](clademap/projection.py) | Transfer labels, locate cells in regions and identify candidate transitions | Separate cell type, region and transition annotations |
-| [Stage scoring](clademap/stage_score.py) | Weight ten reference neighbors by inverse UMAP distance | Relative developmental stage |
+The full workflow requires preprocessed or raw expression data, depending on the starting step. The notebooks show calls for full datasets in Markdown examples. The [research environment](environment.yml) uses [older dependencies](requirements.txt) for the original VIA workflow.
 
-### Human brain reference
+| Module | Role in the study |
+| --- | --- |
+| [Embedding](clademap/embedding.py) | Normalize counts, select highly variable genes and compute PCA. Use 15 Harmony-adjusted components to build the UMAP neighbor graph. |
+| [Trajectory](clademap/trajectory.py) | Run VIA on 30 original PCs, bundle 150 milestones on the UMAP, refine the graph and compute shortest paths to the root. |
+| [Lineage](clademap/lineage.py) | Find shared edges, identify branch junctions and construct lineage boundaries using alpha shapes. |
+| [Projection](clademap/projection.py) | Transfer cell types with Scanpy ingest and annotate each cell by its position relative to the regions and connecting paths. |
+| [Stage scoring](clademap/stage_score.py) | Estimate relative stage from the ten nearest reference cells, weighted by inverse distance in the original UMAP. |
+| [Visualization](clademap/visualization.py) | Plot lineage boundaries with optional query cells. |
 
-The [settings file](configs/human_brain.yaml) documents study choices. Functions retain their original values in code. The reference graph uses milestone 84 as its root and a manually selected exclusion disk. Step 3 shows how the longest paths were selected. The final RNA analysis uses the recorded representatives for groups G1 through G10, removes selected nodes from G5 and G10, and merges two pairs of groups. Node IDs and manual edits apply to this graph only.
+### Adapting the human brain reference
+
+The [settings file](configs/human_brain.yaml) documents parameters defined in the code. The root milestone (84), graph exclusion disk, representative milestones, group edits and allowed transitions are specific to this reference. Revisit these choices when rebuilding the graph or using another atlas.
+
+The study processed reference and query embeddings separately. Check that their coordinates are comparable before interpreting new projections. A transferred cell type describes transcriptional resemblance, while a lineage region describes a position on the tree. Neither establishes a cell of origin.
 
 ### Candidate intermediate states
 
-[Step 4](tutorials/04_Query_projection.ipynb) uses the original GGM cohort. The analysis rotates the query and reference geometry together by 45 degrees. Paths vote on transitions between adjacent lineages. The first 75th percentile selects frequently reused edges. The second selects nearby out-of-region cells by projection distance. Stage scores use the original unrotated coordinates.
-
-## Validation scope
-
-We ran the code cells in all four tutorials using saved human brain reference paths and projected cell coordinates.
-
-- **Lineage regions.** Jaccard-based clustering reproduced the saved cluster assignments for all 149 paths. Using the recorded representatives and manual edits, we recovered the same node IDs and coordinates for all eight regions.
-- **Candidate intermediate states.** Recomputed region labels, transition pairs and final annotations matched the saved results for all 22,517 ganglioglioma (GGM) cells. These included 5,481 candidate intermediate cells between radial glia and intermediate progenitors.
-- **Developmental stage scores.** All 100,517 query cells received finite scores. This check did not compare individual scores with a reference table.
-
-The tutorials start from saved embeddings and paths. We did not rerun preprocessing, PCA, Harmony, VIA, graph refinement, shortest-path computation or Scanpy ingest on new expression data. A clean installation of the suggested environment remains unverified. The original projection used separately processed embeddings, so check their comparability before interpreting new mappings.
+For the GGM analysis, CladeMap rotates the reference and query coordinates together by 45°. It retains edges at or above the 75th percentile of path reuse. Paths vote on which adjacent lineages each edge connects. For cells outside all regions, CladeMap identifies the nearest transition segment and flags candidates at or below the cohort’s 75th percentile of projection distance.

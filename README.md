@@ -6,16 +6,18 @@ CladeMap reconstructs developmental trajectories from single-cell reference atla
 
 ## Installation
 
-Download or clone the repository. From the repository root, run the following commands to open the tutorials in JupyterLab.
+Clone or download the repository. From its root directory, create one Conda environment for the tutorials and the CladeMap modules.
 
 ```bash
-conda create -n clademap-demo python=3.12 pip
-conda activate clademap-demo
-python -m pip install jupyterlab scanpy==1.11.4 anndata==0.12.2 shapely==2.0.7
+conda env create -f environment.yml
+conda activate clademap
+python -m ipykernel install --sys-prefix --name clademap --display-name "Python (CladeMap)"
 jupyter lab tutorials
 ```
 
-Use AnnData 0.12.2 for the supplied H5AD files. The original VIA workflow has a separate [environment](environment.yml) with [older dependencies](requirements.txt).
+Choose **Python (CladeMap)** as the notebook kernel.
+
+[environment.yml](environment.yml) sets up Python 3.10 and pip, then installs the packages pinned in [requirements.txt](requirements.txt). On Linux, make sure a C++ compiler is available to build dependencies such as hnswlib.
 
 ## Tutorials
 

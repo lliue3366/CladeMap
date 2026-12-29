@@ -1,6 +1,0 @@
-order	stage	original_source	input	output	final-route-status
-0	merge four reference cohorts	merge_data.py	raw cohort AnnData objects	all_wt_adata_merged.h5ad	final source selected; raw object declarations are incomplete in source
-1	atlas annotation and neural selection	all_wt_adata_atlas_annotation.ipynb	all_wt_adata_merged.h5ad and historical neural object	neuro_all_wt_adata_1.h5ad	final output consumed by integration
-2	dataset-regressed Harmony integration	neuro_wt_adata_integrate_reg.py	neuro_all_wt_adata_1.h5ad	neuro_all_wt_adata_1_integrated_1.h5ad	final source selected by next stage
-3	final ODC naming	neuro_adata_reannotation.ipynb	neuro_all_wt_adata_1_integrated_1.h5ad	neuro_all_wt_adata_final.h5ad	logical final output; current file location differs
-4	VIA, paths, clades and target render	neuro_adata_stavia.ipynb	final reference RNA AnnData	v0.joblib plus mapping_plot_data and rendered tree	target source; cell 105 is the cell-type-labelled clade view

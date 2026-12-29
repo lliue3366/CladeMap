@@ -29,10 +29,10 @@ jupyter lab tutorials
 
 The notebooks use saved results so each step can be inspected independently. The two H5AD files contain the original unrotated UMAP coordinates and selected annotations for 481,836 reference cells and 100,517 query cells. Row numbers replace original indices. They contain no expression matrices. Building a new reference or running ingest requires full expression objects. See [data notes](example_data/README.md).
 
-## Paper files
+## Code and data
 
-- [clademap](clademap) contains short functions for the main operations. [Human brain settings](configs/human_brain.yaml) record the study parameters and manual choices. Node IDs depend on this particular tree.
-- [Original analysis](paper/README.md) links to the full graph construction, manual curation, projection and figure scripts. Use these files to trace decisions omitted from the short examples.
-- [Figure 2](paper/generate_final_fig2_clademap.py) uses the original RNA display boundaries from group_data.pkl with alpha 0.28. [Tumor projection](paper/phgg_to_clademap.ipynb) uses eight curated groups from group_data_new.pkl with downstream alpha 0.05. The two sets serve different figures.
+- [Core functions](clademap) cover embedding, trajectory reconstruction, lineage regions, query projection, stage scoring and visualization.
+- [Human brain settings](configs/human_brain.yaml) record the reference parameters and manual adjustments. Milestone IDs are specific to this tree.
+- [Example data](example_data/README.md) include saved paths and the eight curated regions used for query projection (alpha 0.05).
 
 This is an untested research code release. The suggested environment combines dependencies from several sessions. The original projection used separately processed embeddings. Check that the reference and query representations are comparable before interpreting new mappings.

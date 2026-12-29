@@ -1,0 +1,11 @@
+scope	coarse_cell_type	cell_count
+current_projected	malignant	34232
+current_projected	oligodendrocytes_astrocytes_other	519
+current_projected	lymphocytes	9
+current_projected	macrophage_monocytes	7
+current_within_clade	malignant	25181
+current_within_clade	oligodendrocytes_astrocytes_other	436
+current_within_clade	macrophage_monocytes	6
+current_within_clade	lymphocytes	6
+malignant_only_projected	malignant	34232
+malignant_only_within_clade	malignant	25181

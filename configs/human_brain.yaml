@@ -1,0 +1,55 @@
+reference:
+  batch: "dataset"
+  n_top_genes: 2000
+  neighbors: 20
+  n_pcs: 15
+  use_rep: "X_pca_harmony"
+via:
+  use_rep: "X_pca"
+  n_pcs: 30
+  knn: 20
+  memory: 80
+  random_seed: 42
+  root_user: ["neuroepithelial"]
+  n_milestones: 150
+  decay: 0.6
+  initial_bandwidth: 0.2
+  global_visual_pruning: 0.2
+  cluster_graph_pruning: 0.15
+  edgepruning_clustering_resolution: 0.15
+  edgepruning_clustering_resolution_local: 1
+  neighboring_terminal_states_threshold: 4
+  too_big_factor: 0.3
+  preserve_disconnected: false
+graph:
+  root_milestone: 84
+  root_graph_node: 53
+  round_digits: 2
+  merge_distance: 0.1
+  forbidden_center_id: 5808
+  diameter_ids: [14063, 18904]
+  margin: 0.05
+  effective_radius: 0.43529209698616966
+  similarity: "Jaccard"
+  maxclust: 10
+clades:
+  remove_G5: [35, 96, 101, 15, 34, 113, 109]
+  remove_G10: [1, 60, 80, 118, 24, 133, 104, 81, 130]
+  merge:
+    G1: ["G1", "G2"]
+    G4: ["G4", "G7"]
+  alpha: 0.05
+projection:
+  obs: "celltype"
+  genes: 1549
+  stored_rep_dim: 50
+stage:
+  k: 10
+  epsilon: 0.000001
+  coordinates: "obsm/X_umap"
+  stages: "example_data/reference_stage_scores.csv"
+ggm:
+  main_edge_quantile: 0.75
+  distance_quantile: 0.75
+  cutoff: 1.6126265910232094
+  allowed: [["neuroepithelial", "Radial glia"], ["Radial glia", "IPC"], ["IPC", "GABA"], ["IPC", "Gluta"], ["Radial glia", "APC(Astrocyte)"], ["Radial glia", "ODC1"], ["ODC1", "ODC2"]]

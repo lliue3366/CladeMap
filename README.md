@@ -19,6 +19,8 @@ A cell type describes the transferred annotation. A region describes a location 
 
 ## Getting started
 
+**Example data compatibility.** The supplied H5AD files were read successfully with AnnData 0.12.2. The current `requirements.txt` specifies AnnData <0.12. With versions 0.10.9 and 0.11.4, tutorials 1 and 4 required copies of the files with the empty `raw` field removed.
+
 From the repository root, create the suggested environment and open the notebooks in order.
 
 ```bash
@@ -47,6 +49,12 @@ The [settings file](configs/human_brain.yaml) documents study choices. Functions
 
 [Step 4](tutorials/04_Query_projection.ipynb) uses the original GGM cohort. The analysis rotates the query and reference geometry together by 45 degrees. Paths vote on transitions between adjacent lineages. The first 75th percentile selects frequently reused edges. The second selects nearby out-of-region cells by projection distance. Stage scores use the original unrotated coordinates.
 
-### Scope
+## Validation scope
 
-The examples reuse saved inputs. Full reconstruction requires annotated RNA expression objects and the fitted reference for ingest. The original projection used separately processed embeddings, so check their comparability before interpreting new mappings. This research code and suggested environment have not been tested end to end.
+We ran the code cells in all four tutorials using saved human brain reference paths and projected cell coordinates.
+
+- **Lineage regions.** Jaccard-based clustering reproduced the saved cluster assignments for all 149 paths. Using the recorded representatives and manual edits, we recovered the same node IDs and coordinates for all eight regions.
+- **Candidate intermediate states.** Recomputed region labels, transition pairs and final annotations matched the saved results for all 22,517 ganglioglioma (GGM) cells. These included 5,481 candidate intermediate cells between radial glia and intermediate progenitors.
+- **Developmental stage scores.** All 100,517 query cells received finite scores. This check did not compare individual scores with a reference table.
+
+The tutorials start from saved embeddings and paths. We did not rerun preprocessing, PCA, Harmony, VIA, graph refinement, shortest-path computation or Scanpy ingest on new expression data. A clean installation of the suggested environment remains unverified. The original projection used separately processed embeddings, so check their comparability before interpreting new mappings.
